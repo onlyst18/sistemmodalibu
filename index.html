@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Catatan Modal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #F5F1FC;
+            --card: #fff;
+            --ink: #2A1650;
+            --mute: #7360A0;
+            --line: #E0D6F3;
+            --p900: #3B1D6E;
+            --p600: #6D3FC7;
+            --p300: #B79BF0;
+            --p100: #EDE6FB;
+            --p50: #F9F6FE
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+            line-height: 1.5
+        }
+
+        main {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 24px 16px 64px
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            margin: 0 0 4px;
+            color: var(--p900)
+        }
+
+        .sub {
+            color: var(--mute);
+            margin: 0 0 20px
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px
+        }
+
+        .stat {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 12px 14px
+        }
+
+        .stat span {
+            display: block;
+            font-size: .8rem;
+            color: var(--mute)
+        }
+
+        .stat b {
+            font-size: 1.1rem
+        }
+
+        .stat.main {
+            background: var(--p900);
+            border-color: var(--p900);
+            color: #fff
+        }
+
+        .stat.main span {
+            color: var(--p300)
+        }
+
+        .bar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 16px
+        }
+
+        button,
+        input,
+        select {
+            font: inherit;
+            color: inherit
+        }
+
+        button {
+            cursor: pointer;
+            border: 1px solid var(--line);
+            background: var(--card);
+            border-radius: 8px;
+            padding: 9px 14px;
+            font-weight: 500
+        }
+
+        button:hover {
+            border-color: var(--p600)
+        }
+
+        button.primary {
+            background: var(--p600);
+            border-color: var(--p600);
+            color: #fff;
+            font-weight: 700
+        }
+
+        button.primary:hover {
+            background: var(--p900)
+        }
+
+        button.ghost {
+            color: var(--p600)
+        }
+
+        button.small {
+            padding: 4px 10px;
+            font-size: .82rem
+        }
+
+        :focus-visible {
+            outline: 3px solid var(--p300);
+            outline-offset: 2px
+        }
+
+        h2 {
+            font-size: 1.05rem;
+            margin: 24px 0 8px;
+            color: var(--p900)
+        }
+
+        .wrap {
+            overflow-x: auto;
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 12px
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: .92rem;
+            min-width: 560px
+        }
+
+        th {
+            background: var(--p100);
+            color: var(--p900);
+            text-align: left;
+            font-weight: 700;
+            padding: 10px 12px;
+            white-space: nowrap
+        }
+
+        td {
+            padding: 10px 12px;
+            border-top: 1px solid var(--line)
+        }
+
+        .r {
+            text-align: right
+        }
+
+        th.r {
+            text-align: right
+        }
+
+        tr.total td {
+            background: var(--p50);
+            font-weight: 700
+        }
+
+        .badge {
+            font-size: .76rem;
+            font-weight: 700;
+            padding: 2px 10px;
+            border-radius: 99px;
+            background: var(--p100);
+            color: var(--p600);
+            white-space: nowrap
+        }
+
+        .badge.ok {
+            background: var(--p600);
+            color: #fff
+        }
+
+        .empty {
+            text-align: center;
+            color: var(--mute);
+            padding: 28px 12px
+        }
+
+        dialog {
+            border: none;
+            border-radius: 14px;
+            padding: 20px;
+            width: min(420px, 92vw);
+            box-shadow: 0 20px 50px rgba(42, 22, 80, .3)
+        }
+
+        dialog::backdrop {
+            background: rgba(42, 22, 80, .5)
+        }
+
+        dialog h3 {
+            margin: 0 0 4px;
+            font-size: 1.2rem;
+            color: var(--p900)
+        }
+
+        label {
+            display: block;
+            font-size: .85rem;
+            font-weight: 500;
+            margin: 12px 0 4px
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 9px 10px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #fff
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+            margin-top: 18px
+        }
+
+        .note {
+            font-size: .82rem;
+            color: var(--mute);
+            margin-top: 6px;
+            min-height: 1.2em
+        }
+
+        .hint {
+            font-size: .8rem;
+            color: var(--mute);
+            margin-top: 24px
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+
+<body>
+    <main>
+        <h1>Catatan Modal</h1>
+        <p class="sub">Catat modal yang dikeluarkan dan modal yang kembali.</p>
+
+        <section class="summary" id="summary"></section>
+
+        <div class="bar">
+            <button class="primary" id="btnModal">Tambah modal</button>
+            <button class="primary" id="btnKembali">Modal kembali</button>
+            <button class="ghost" id="btnExport">Simpan ke Excel</button>
+            <button class="ghost" id="btnImport">Buka dari Excel</button>
+            <input type="file" id="fileImport" accept=".xlsx,.xls,.json" hidden>
+        </div>
+
+        <h2>Tabel modal</h2>
+        <div class="wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tanggal keluar</th>
+                        <th class="r">Modal</th>
+                        <th class="r">Sudah kembali</th>
+                        <th class="r">Sisa modal</th>
+                        <th class="r">Untung</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody id="tbMain"></tbody>
+            </table>
+        </div>
+
+        <h2>Riwayat modal kembali</h2>
+        <div class="wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tanggal kembali</th>
+                        <th>Dari modal</th>
+                        <th class="r">Jumlah kembali</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody id="tbKembali"></tbody>
+            </table>
+        </div>
+
+        <p class="hint">Data tersimpan di browser perangkat ini saja. Simpan ke Excel secara berkala supaya data aman
+            jika browser dibersihkan atau ganti perangkat.</p>
+    </main>
+
+    <dialog id="dlgModal">
+        <form method="dialog" id="formModal">
+            <h3>Tambah modal</h3>
+            <label for="mTgl">Tanggal</label>
+            <input id="mTgl" type="date" required>
+            <label for="mJumlah">Jumlah modal yang dikeluarkan (Rp)</label>
+            <input id="mJumlah" inputmode="numeric" required placeholder="10.000.000">
+            <div class="actions">
+                <button type="button" data-close>Batal</button>
+                <button class="primary" type="submit">Simpan</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="dlgKembali">
+        <form method="dialog" id="formKembali">
+            <h3>Modal kembali</h3>
+            <label for="kModal">Modal</label>
+            <select id="kModal" required></select>
+            <label for="kTgl">Tanggal</label>
+            <input id="kTgl" type="date" required>
+            <label for="kJumlah">Uang yang kembali (Rp)</label>
+            <input id="kJumlah" inputmode="numeric" required placeholder="2.000.000">
+            <div class="note" id="kNote"></div>
+            <div class="actions">
+                <button type="button" data-close>Batal</button>
+                <button class="primary" type="submit">Simpan</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="dlgMsg">
+        <form method="dialog">
+            <p id="msgText" style="margin:0"></p>
+            <div class="actions">
+                <button type="button" id="msgNo">Batal</button>
+                <button class="primary" type="button" id="msgYes">OK</button>
+            </div>
+        </form>
+    </dialog>
+
+    <script>
+        const KEY = 'catatan-modal-v2';
+        let data = load();   // { modal: [{id,tanggal,jumlah}], kembali: [{id,modalId,tanggal,jumlah}] }
+
+        function dialogMsg(text, withCancel) {
+            return new Promise(res => {
+                const d = document.getElementById('dlgMsg');
+                document.getElementById('msgText').textContent = text;
+                const no = document.getElementById('msgNo'), yes = document.getElementById('msgYes');
+                no.hidden = !withCancel;
+                yes.onclick = () => {res(true); d.close();};
+                no.onclick = () => d.close();
+                d.onclose = () => res(false);
+                d.showModal();
+            });
+        }
+        const ask = t => dialogMsg(t, true);
+        const info = t => dialogMsg(t, false);
+
+        function load() {
+            try {const d = JSON.parse(localStorage.getItem(KEY)); if (d && Array.isArray(d.modal) && Array.isArray(d.kembali)) return d;} catch (e) { }
+            return {modal: [], kembali: []};
+        }
+        function save() {
+            try {localStorage.setItem(KEY, JSON.stringify(data));}
+            catch (e) {info('Data tidak bisa disimpan di browser ini. Simpan ke Excel secara manual.');}
+        }
+        const rp = n => 'Rp ' + Math.round(n).toLocaleString('id-ID');
+        const tgl = s => new Date(s + 'T00:00:00').toLocaleDateString('id-ID', {day: 'numeric', month: 'long', year: 'numeric'});
+        const num = s => Number(String(s).replace(/\D/g, '')) || 0;
+        const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        const today = () => {const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10);};
+
+        function stat(m) {
+            const kembali = data.kembali.filter(k => k.modalId === m.id).reduce((a, k) => a + k.jumlah, 0);
+            return {kembali, sisa: Math.max(m.jumlah - kembali, 0), untung: Math.max(kembali - m.jumlah, 0)};
+        }
+
+        function render() {
+            const ms = [...data.modal].sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+            let T = {modal: 0, kembali: 0, sisa: 0, untung: 0};
+            const rows = ms.map(m => {
+                const s = stat(m);
+                T.modal += m.jumlah; T.kembali += s.kembali; T.sisa += s.sisa; T.untung += s.untung;
+                const lunas = s.kembali >= m.jumlah;
+                const status = lunas ? (s.untung > 0 ? 'Kembali + untung' : 'Modal kembali') : (s.kembali > 0 ? 'Dicicil' : 'Belum kembali');
+                return `<tr><td>${tgl(m.tanggal)}</td><td class="r">${rp(m.jumlah)}</td><td class="r">${rp(s.kembali)}</td><td class="r">${rp(s.sisa)}</td><td class="r">${rp(s.untung)}</td>
+      <td><span class="badge ${lunas ? 'ok' : ''}">${status}</span></td>
+      <td style="white-space:nowrap"><button class="small primary" data-pdf="${m.id}">Unduh PDF</button> <button class="small" data-del-modal="${m.id}">Hapus</button></td></tr>`;
+            });
+            document.getElementById('tbMain').innerHTML = rows.length
+                ? rows.join('') + `<tr class="total"><td>Total</td><td class="r">${rp(T.modal)}</td><td class="r">${rp(T.kembali)}</td><td class="r">${rp(T.sisa)}</td><td class="r">${rp(T.untung)}</td><td></td><td></td></tr>`
+                : '<tr><td colspan="7" class="empty">Belum ada modal. Tekan “Tambah modal” untuk mulai.</td></tr>';
+
+            document.getElementById('summary').innerHTML =
+                `<div class="stat main"><span>Modal belum kembali</span><b>${rp(T.sisa)}</b></div>
+     <div class="stat"><span>Total modal keluar</span><b>${rp(T.modal)}</b></div>
+     <div class="stat"><span>Total sudah kembali</span><b>${rp(T.kembali)}</b></div>
+     <div class="stat"><span>Total untung</span><b>${rp(T.untung)}</b></div>`;
+
+            const ks = [...data.kembali].sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+            document.getElementById('tbKembali').innerHTML = ks.length ? ks.map(k => {
+                const m = data.modal.find(x => x.id === k.modalId);
+                return `<tr><td>${tgl(k.tanggal)}</td><td>${m ? tgl(m.tanggal) + ' · ' + rp(m.jumlah) : '-'}</td><td class="r">${rp(k.jumlah)}</td>
+      <td><button class="small" data-del-kembali="${k.id}">Hapus</button></td></tr>`;
+            }).join('') : '<tr><td colspan="4" class="empty">Belum ada modal yang kembali.</td></tr>';
+        }
+
+        // Titik ribuan saat mengetik
+        document.addEventListener('input', e => {
+            if (e.target.id === 'mJumlah' || e.target.id === 'kJumlah') {
+                const d = e.target.value.replace(/\D/g, '');
+                e.target.value = d ? Number(d).toLocaleString('id-ID') : '';
+            }
+            if (e.target.id === 'kModal') kNote();
+        });
+
+        function kNote() {
+            const m = data.modal.find(x => x.id === document.getElementById('kModal').value);
+            document.getElementById('kNote').textContent = m ? `Sisa modal: ${rp(stat(m).sisa)}` : '';
+        }
+
+        document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
+
+        // Tambah modal
+        document.getElementById('btnModal').onclick = () => {
+            document.getElementById('formModal').reset();
+            document.getElementById('mTgl').value = today();
+            document.getElementById('dlgModal').showModal();
+        };
+        document.getElementById('formModal').addEventListener('submit', () => {
+            const jumlah = num(document.getElementById('mJumlah').value);
+            if (!jumlah) return;
+            data.modal.push({id: uid(), tanggal: document.getElementById('mTgl').value, jumlah});
+            save(); render();
+        });
+
+        // Modal kembali
+        document.getElementById('btnKembali').onclick = () => {
+            if (!data.modal.length) return info('Belum ada modal. Tambah modal dulu.');
+            const sel = document.getElementById('kModal');
+            sel.innerHTML = [...data.modal].sort((a, b) => b.tanggal.localeCompare(a.tanggal))
+                .map(m => `<option value="${m.id}">${tgl(m.tanggal)} · ${rp(m.jumlah)}</option>`).join('');
+            document.getElementById('formKembali').querySelector('#kTgl').value = today();
+            document.getElementById('kJumlah').value = '';
+            kNote();
+            document.getElementById('dlgKembali').showModal();
+        };
+        document.getElementById('formKembali').addEventListener('submit', () => {
+            const jumlah = num(document.getElementById('kJumlah').value);
+            if (!jumlah) return;
+            data.kembali.push({id: uid(), modalId: document.getElementById('kModal').value, tanggal: document.getElementById('kTgl').value, jumlah});
+            save(); render();
+        });
+
+        // Hapus
+        document.addEventListener('click', async e => {
+            const b = e.target.closest('button'); if (!b) return;
+            if (b.dataset.pdf) {unduhPdf(b.dataset.pdf); return;}
+            if (b.dataset.delModal) {
+                if (!(await ask('Hapus modal ini beserta semua pengembaliannya?'))) return;
+                data.modal = data.modal.filter(m => m.id !== b.dataset.delModal);
+                data.kembali = data.kembali.filter(k => k.modalId !== b.dataset.delModal);
+                save(); render();
+            } else if (b.dataset.delKembali) {
+                if (!(await ask('Hapus catatan modal kembali ini?'))) return;
+                data.kembali = data.kembali.filter(k => k.id !== b.dataset.delKembali);
+                save(); render();
+            }
+        });
+
+        // Unduh PDF per modal
+        function unduhPdf(id) {
+            const m = data.modal.find(x => x.id === id); if (!m) return;
+            if (!window.jspdf || !window.jspdf.jsPDF) {return info('Fitur PDF butuh koneksi internet saat pertama dibuka. Coba muat ulang halaman.');}
+            const doc = new window.jspdf.jsPDF();
+            const s = stat(m);
+            const lunas = s.kembali >= m.jumlah;
+            const status = lunas ? (s.untung > 0 ? 'Kembali + untung' : 'Modal kembali') : (s.kembali > 0 ? 'Dicicil' : 'Belum kembali');
+            doc.setFontSize(16); doc.setTextColor(59, 29, 110);
+            doc.text('Rincian Modal', 14, 18);
+            doc.setFontSize(10); doc.setTextColor(60);
+            doc.text('Dicetak ' + tgl(today()), 14, 24);
+            doc.autoTable({
+                startY: 30, theme: 'grid',
+                body: [
+                    ['Tanggal modal keluar', tgl(m.tanggal)],
+                    ['Modal', rp(m.jumlah)],
+                    ['Total sudah kembali', rp(s.kembali)],
+                    ['Sisa modal', rp(s.sisa)],
+                    ['Untung', rp(s.untung)],
+                    ['Status', status]
+                ],
+                styles: {fontSize: 10},
+                columnStyles: {0: {fontStyle: 'bold', fillColor: [237, 230, 251], cellWidth: 60}}
+            });
+            const ks = data.kembali.filter(k => k.modalId === id).sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+            doc.setFontSize(12); doc.setTextColor(59, 29, 110);
+            doc.text('Riwayat modal kembali', 14, doc.lastAutoTable.finalY + 12);
+            doc.autoTable({
+                startY: doc.lastAutoTable.finalY + 16,
+                head: [['No', 'Tanggal kembali', 'Jumlah kembali']],
+                body: ks.length ? ks.map((k, i) => [i + 1, tgl(k.tanggal), rp(k.jumlah)]) : [['-', 'Belum ada yang kembali', '-']],
+                foot: ks.length ? [['', 'Total', rp(s.kembali)]] : undefined,
+                headStyles: {fillColor: [109, 63, 199]},
+                footStyles: {fillColor: [237, 230, 251], textColor: [59, 29, 110]},
+                columnStyles: {0: {cellWidth: 14}, 2: {halign: 'right'}},
+                styles: {fontSize: 10}
+            });
+            doc.save('modal-' + m.tanggal + '.pdf');
+        }
+
+        // Cadangan Excel
+        function statusOf(m, st) {
+            const lunas = st.kembali >= m.jumlah;
+            return lunas ? (st.untung > 0 ? 'Kembali + untung' : 'Modal kembali') : (st.kembali > 0 ? 'Dicicil' : 'Belum kembali');
+        }
+        document.getElementById('btnExport').onclick = () => {
+            if (!window.XLSX) return info('Fitur Excel butuh koneksi internet saat halaman dibuka. Coba muat ulang halaman.');
+            const ms = [...data.modal].sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+            const h1 = ['ID', 'Tanggal keluar', 'Modal', 'Sudah kembali', 'Sisa modal', 'Untung', 'Status'];
+            const r1 = ms.map(m => {const st = stat(m); return {'ID': m.id, 'Tanggal keluar': m.tanggal, 'Modal': m.jumlah, 'Sudah kembali': st.kembali, 'Sisa modal': st.sisa, 'Untung': st.untung, 'Status': statusOf(m, st)};});
+            const h2 = ['ID', 'ID Modal', 'Tanggal modal', 'Tanggal kembali', 'Jumlah kembali'];
+            const r2 = [...data.kembali].sort((a, b) => a.tanggal.localeCompare(b.tanggal)).map(k => {
+                const m = data.modal.find(x => x.id === k.modalId);
+                return {'ID': k.id, 'ID Modal': k.modalId, 'Tanggal modal': m ? m.tanggal : '', 'Tanggal kembali': k.tanggal, 'Jumlah kembali': k.jumlah};
+            });
+            const ws1 = XLSX.utils.json_to_sheet(r1, {header: h1});
+            const ws2 = XLSX.utils.json_to_sheet(r2, {header: h2});
+            ws1['!cols'] = [{wch: 12}, {wch: 16}, {wch: 16}, {wch: 16}, {wch: 16}, {wch: 16}, {wch: 18}];
+            ws2['!cols'] = [{wch: 12}, {wch: 12}, {wch: 16}, {wch: 16}, {wch: 16}];
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws1, 'Modal');
+            XLSX.utils.book_append_sheet(wb, ws2, 'Modal Kembali');
+            XLSX.writeFile(wb, 'cadangan-modal-' + today() + '.xlsx');
+        };
+        document.getElementById('btnImport').onclick = () => document.getElementById('fileImport').click();
+        document.getElementById('fileImport').onchange = async e => {
+            const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+            const iso = v => {
+                if (typeof v === 'number') return new Date(Math.round((v - 25569) * 86400000)).toISOString().slice(0, 10);
+                const t = String(v || '').slice(0, 10);
+                return /^\d{4}-\d{2}-\d{2}$/.test(t) ? t : '';
+            };
+            let d;
+            try {
+                if (/\.json$/i.test(f.name)) {
+                    d = JSON.parse(await f.text());
+                } else {
+                    if (!window.XLSX) return info('Fitur Excel butuh koneksi internet saat halaman dibuka. Coba muat ulang halaman.');
+                    const wb = XLSX.read(await f.arrayBuffer(), {type: 'array'});
+                    if (!wb.Sheets['Modal'] || !wb.Sheets['Modal Kembali']) throw 0;
+                    const modal = XLSX.utils.sheet_to_json(wb.Sheets['Modal'])
+                        .map(r => ({id: String(r['ID'] || ''), tanggal: iso(r['Tanggal keluar']), jumlah: Number(r['Modal']) || 0}))
+                        .filter(m => m.id && m.tanggal && m.jumlah > 0);
+                    const ids = new Set(modal.map(m => m.id));
+                    const kembali = XLSX.utils.sheet_to_json(wb.Sheets['Modal Kembali'])
+                        .map(r => ({id: String(r['ID'] || ''), modalId: String(r['ID Modal'] || ''), tanggal: iso(r['Tanggal kembali']), jumlah: Number(r['Jumlah kembali']) || 0}))
+                        .filter(k => k.id && ids.has(k.modalId) && k.tanggal && k.jumlah > 0);
+                    d = {modal, kembali};
+                }
+                if (!d || !Array.isArray(d.modal) || !Array.isArray(d.kembali)) throw 0;
+            } catch (_) {return info('File cadangan tidak valid. Pakai file Excel yang disimpan dari aplikasi ini.');}
+            if (!(await ask('Data saat ini akan diganti dengan isi file. Lanjutkan?'))) return;
+            data = d; save(); render();
+        };
+
+        render();
+    </script>
+</body>
+
+</html>
