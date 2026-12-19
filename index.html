@@ -277,8 +277,11 @@
             <button class="primary" id="btnKembali">Modal kembali</button>
             <button class="ghost" id="btnExport">Simpan ke Excel</button>
             <button class="ghost" id="btnImport">Buka dari Excel</button>
+            <button class="ghost" id="btnSync">Muat ulang</button>
             <input type="file" id="fileImport" accept=".xlsx,.xls,.json" hidden>
         </div>
+
+        <p class="note" id="status"></p>
 
         <h2>Tabel modal</h2>
         <div class="wrap">
@@ -313,8 +316,7 @@
             </table>
         </div>
 
-        <p class="hint">Data tersimpan di browser perangkat ini saja. Simpan ke Excel secara berkala supaya data aman
-            jika browser dibersihkan atau ganti perangkat.</p>
+        <p class="hint" id="hint"></p>
     </main>
 
     <dialog id="dlgModal">
@@ -359,6 +361,11 @@
     </dialog>
 
     <script>
+        // ===== PENGATURAN =====
+        // Tempel URL Web App dari Apps Script (berakhiran /exec). Kosongkan untuk mode lokal (tanpa Google Sheets).
+        const API_URL = '';
+        // ======================
+        const CLOUD = !!API_URL;
         const KEY = 'catatan-modal-v2';
         let data = load();   // { modal: [{id,tanggal,jumlah}], kembali: [{id,modalId,tanggal,jumlah}] }
 
@@ -376,6 +383,43 @@
         }
         const ask = t => dialogMsg(t, true);
         const info = t => dialogMsg(t, false);
+
+        const setStatus = t => {document.getElementById('status').textContent = t;};
+        const jam = () => new Date().toLocaleTimeString('id-ID', {hour: '2-digit', minute: '2-digit'});
+        async function api(action, payload) {
+            const r = await fetch(API_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({action, ...payload})});
+            return r.json();
+        }
+        let syncing = false;
+        async function sync() {
+            if (!CLOUD) {setStatus('Disimpan di perangkat ini'); return;}
+            if (syncing) return;
+            syncing = true;
+            setStatus('Memuat data...');
+            try {
+                const d = await (await fetch(API_URL)).json();
+                if (d.error) throw new Error(d.error);
+                data = {modal: d.modal, kembali: d.kembali}; save(); render();
+                setStatus('Tersinkron dengan Google Sheets, ' + jam());
+            } catch (err) {
+                setStatus('Tidak bisa terhubung. Menampilkan data terakhir.');
+            } finally {syncing = false;}
+        }
+        // Simpan perubahan: ke Google Sheets dulu, baru tampilan ikut berubah
+        async function commit(action, payload, apply) {
+            if (CLOUD) {
+                setStatus('Menyimpan...');
+                try {
+                    const r = await api(action, payload);
+                    if (r.error) throw new Error(r.error);
+                } catch (err) {
+                    setStatus('Gagal menyimpan');
+                    return info('Gagal menyimpan ke Google Sheets. Cek koneksi internet lalu coba lagi.');
+                }
+            }
+            apply(); save(); render();
+            setStatus(CLOUD ? 'Tersimpan di Google Sheets, ' + jam() : 'Disimpan di perangkat ini');
+        }
 
         function load() {
             try {const d = JSON.parse(localStorage.getItem(KEY)); if (d && Array.isArray(d.modal) && Array.isArray(d.kembali)) return d;} catch (e) { }
@@ -451,8 +495,8 @@
         document.getElementById('formModal').addEventListener('submit', () => {
             const jumlah = num(document.getElementById('mJumlah').value);
             if (!jumlah) return;
-            data.modal.push({id: uid(), tanggal: document.getElementById('mTgl').value, jumlah});
-            save(); render();
+            const item = {id: uid(), tanggal: document.getElementById('mTgl').value, jumlah};
+            commit('addModal', item, () => data.modal.push(item));
         });
 
         // Modal kembali
@@ -469,8 +513,8 @@
         document.getElementById('formKembali').addEventListener('submit', () => {
             const jumlah = num(document.getElementById('kJumlah').value);
             if (!jumlah) return;
-            data.kembali.push({id: uid(), modalId: document.getElementById('kModal').value, tanggal: document.getElementById('kTgl').value, jumlah});
-            save(); render();
+            const item = {id: uid(), modalId: document.getElementById('kModal').value, tanggal: document.getElementById('kTgl').value, jumlah};
+            commit('addKembali', item, () => data.kembali.push(item));
         });
 
         // Hapus
@@ -479,13 +523,15 @@
             if (b.dataset.pdf) {unduhPdf(b.dataset.pdf); return;}
             if (b.dataset.delModal) {
                 if (!(await ask('Hapus modal ini beserta semua pengembaliannya?'))) return;
-                data.modal = data.modal.filter(m => m.id !== b.dataset.delModal);
-                data.kembali = data.kembali.filter(k => k.modalId !== b.dataset.delModal);
-                save(); render();
+                const id = b.dataset.delModal;
+                await commit('delModal', {id}, () => {
+                    data.modal = data.modal.filter(m => m.id !== id);
+                    data.kembali = data.kembali.filter(k => k.modalId !== id);
+                });
             } else if (b.dataset.delKembali) {
                 if (!(await ask('Hapus catatan modal kembali ini?'))) return;
-                data.kembali = data.kembali.filter(k => k.id !== b.dataset.delKembali);
-                save(); render();
+                const id = b.dataset.delKembali;
+                await commit('delKembali', {id}, () => {data.kembali = data.kembali.filter(k => k.id !== id);});
             }
         });
 
@@ -582,10 +628,16 @@
                 if (!d || !Array.isArray(d.modal) || !Array.isArray(d.kembali)) throw 0;
             } catch (_) {return info('File cadangan tidak valid. Pakai file Excel yang disimpan dari aplikasi ini.');}
             if (!(await ask('Data saat ini akan diganti dengan isi file. Lanjutkan?'))) return;
-            data = d; save(); render();
+            await commit('replaceAll', d, () => {data = d;});
         };
 
+        document.getElementById('hint').textContent = CLOUD
+            ? 'Data tersimpan di Google Sheets dan tampil sama di semua perangkat. Simpan ke Excel tetap bisa dipakai untuk arsip.'
+            : 'Data tersimpan di browser perangkat ini saja. Simpan ke Excel secara berkala supaya data aman.';
+        document.getElementById('btnSync').onclick = sync;
+        document.addEventListener('visibilitychange', () => {if (!document.hidden) sync();});
         render();
+        sync();
     </script>
 </body>
 
